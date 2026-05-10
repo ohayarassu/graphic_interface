@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlowGraph Editor</title>
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+  <div id="app">
+
+    <div id="toolbar">
+      <span class="logo">FlowGraph</span>
+      <div class="toolbar-divider"></div>
+      <button id="btn-add-rect" class="tool-btn" title="Add Rectangle">
+        <svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="10" rx="1.5"/></svg>
+        Rect
+      </button>
+      <button id="btn-add-diamond" class="tool-btn" title="Add Decision">
+        <svg viewBox="0 0 20 20"><polygon points="10,2 18,10 10,18 2,10"/></svg>
+        Decision
+      </button>
+      <div class="toolbar-divider"></div>
+      <button id="btn-delete" class="tool-btn tool-btn--danger" title="Delete selected (Del)">
+        Delete
+      </button>
+      <div class="toolbar-spacer"></div>
+      <span id="hint-text" class="hint">Drag anchors to connect · Double-click to edit · Scroll to zoom · Space+drag to pan</span>
+      <div class="toolbar-divider"></div>
+      <button id="btn-reset-view" class="tool-btn" title="Reset view">Reset View</button>
+    </div>
+
+    <div id="workspace">
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Grid pattern: minor 20px, major 100px -->
+          <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse">
+            <line x1="20"  y1="0"   x2="20"  y2="100" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="40"  y1="0"   x2="40"  y2="100" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="60"  y1="0"   x2="60"  y2="100" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="80"  y1="0"   x2="80"  y2="100" stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="0"   y1="20"  x2="100" y2="20"  stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="0"   y1="40"  x2="100" y2="40"  stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="0"   y1="60"  x2="100" y2="60"  stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <line x1="0"   y1="80"  x2="100" y2="80"  stroke="rgba(255,255,255,0.025)" stroke-width="0.5"/>
+            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+          </pattern>
+
+          <!-- Arrowhead markers -->
+          <marker id="arrow-default" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 0, 8 3, 0 6" class="arrow-marker"/>
+          </marker>
+          <marker id="arrow-selected" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 0, 8 3, 0 6" class="arrow-marker--selected"/>
+          </marker>
+        </defs>
+
+        <!-- All content lives in the viewport group — pan/zoom applied here -->
+        <g id="viewport-group">
+          <rect id="grid-bg" x="-50000" y="-50000" width="100000" height="100000" fill="url(#grid)"/>
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+        </g>
+      </svg>
+
+      <!-- Floating label editor, positioned over nodes -->
+      <div id="label-editor" class="hidden">
+        <input id="label-input" type="text" autocomplete="off" spellcheck="false" maxlength="60"/>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

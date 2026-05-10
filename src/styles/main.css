@@ -1,0 +1,240 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:            #0b0b0e;
+  --bg-toolbar:         #0f0f14;
+  --bg-node:            #14141c;
+  --bg-node-hover:      #181822;
+  --border-subtle:      rgba(255,255,255,0.06);
+  --border-node:        rgba(90,110,190,0.22);
+  --border-node-hover:  rgba(100,149,237,0.45);
+  --border-selected:    rgba(100,149,237,0.9);
+  --text-primary:       #d8d8e8;
+  --text-muted:         #5a5a72;
+  --text-dim:           #3a3a52;
+  --accent:             #6495ED;
+  --accent-dim:         rgba(100,149,237,0.55);
+  --accent-glow:        rgba(100,149,237,0.18);
+  --danger:             #e05555;
+  --toolbar-h:          44px;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────────── */
+#toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--toolbar-h);
+  padding: 0 14px;
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.logo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  padding-right: 6px;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-subtle);
+  margin: 0 4px;
+}
+
+.toolbar-spacer { flex: 1; }
+
+.hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.01em;
+}
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.1s, border-color 0.15s, color 0.1s;
+}
+
+.tool-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  flex-shrink: 0;
+}
+
+.tool-btn:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.13);
+}
+
+.tool-btn--danger { color: var(--danger); border-color: rgba(224,85,85,0.18); }
+.tool-btn--danger:hover { background: rgba(224,85,85,0.08); border-color: rgba(224,85,85,0.35); }
+
+/* ── Workspace ────────────────────────────────────────────────────────── */
+#workspace {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+#canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: default;
+}
+
+#canvas.is-panning  { cursor: grabbing; }
+#canvas.is-connecting { cursor: crosshair; }
+
+/* ── SVG: Nodes ───────────────────────────────────────────────────────── */
+.node { cursor: grab; }
+.node:active { cursor: grabbing; }
+
+.node-shape {
+  fill: var(--bg-node);
+  stroke: var(--border-node);
+  stroke-width: 1.5;
+  transition: fill 0.1s, stroke 0.12s;
+}
+
+.node:hover .node-shape {
+  fill: var(--bg-node-hover);
+  stroke: var(--border-node-hover);
+}
+
+.node.selected .node-shape {
+  stroke: var(--border-selected);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 8px var(--accent-glow));
+}
+
+.node-label {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-family: 'Inter', system-ui, sans-serif;
+  pointer-events: none;
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+
+/* ── SVG: Anchor points ───────────────────────────────────────────────── */
+.anchor-point {
+  fill: var(--accent);
+  stroke: var(--bg-deep);
+  stroke-width: 1.5;
+  opacity: 0;
+  cursor: crosshair;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.12s, transform 0.1s;
+}
+
+.node:hover .anchor-point { opacity: 1; }
+.anchor-point:hover { transform: scale(1.5); fill: #fff; }
+
+/* ── SVG: Edges ───────────────────────────────────────────────────────── */
+.edge-path {
+  fill: none;
+  stroke: rgba(90,115,200,0.45);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  marker-end: url(#arrow-default);
+  transition: stroke 0.12s, stroke-width 0.1s;
+}
+
+.edge.selected .edge-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  marker-end: url(#arrow-selected);
+}
+
+.edge-hitbox {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  cursor: pointer;
+}
+
+.edge-label {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-family: 'Inter', system-ui, sans-serif;
+  pointer-events: none;
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+
+.arrow-marker         { fill: rgba(90,115,200,0.55); }
+.arrow-marker--selected { fill: var(--accent); }
+
+/* ── Pending edge (while drawing connection) ──────────────────────────── */
+.pending-edge {
+  fill: none;
+  stroke: var(--accent-dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+  marker-end: url(#arrow-selected);
+}
+
+/* ── Label editor (floating input) ───────────────────────────────────── */
+#label-editor {
+  position: absolute;
+  pointer-events: all;
+  z-index: 200;
+  transform: translate(-50%, -50%);
+}
+
+#label-editor.hidden { display: none; }
+
+#label-input {
+  min-width: 90px;
+  max-width: 200px;
+  padding: 4px 8px;
+  background: #1b1b28;
+  border: 1.5px solid var(--accent);
+  border-radius: 5px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 0 3px var(--accent-glow);
+}
